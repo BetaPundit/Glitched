@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+/* Neo-retro design tokens */
+:root {
+  --background: #F5F0E8;
+  --foreground: #1A1207;
+
+  /* Neo-retro palette */
+  --mustard:      #D4A017;
+  --terracotta:   #E85D04;
+  --sage:         #5C7C6F;
+  --neon-accent:  #E85D04;
+  --cream:        #F5F0E8;
+  --ink:          #1A1207;
+  --paper:        #FFFDF7;
+
+  /* Grain texture intensity */
+  --grain-opacity: 0.04;
+}
+
+@theme inline {
+  --color-background:  var(--background);
+  --color-foreground:  var(--foreground);
+  --color-mustard:     var(--mustard);
+  --color-terracotta:  var(--terracotta);
+  --color-sage:        var(--sage);
+  --color-cream:       var(--cream);
+  --color-ink:         var(--ink);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/* Base */
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Neo-retro grain overlay (decorative) */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  opacity: var(--grain-opacity);
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d4c9b5; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: #b8a98a; }
+
+/* Range input global style */
+input[type='range'] {
+  accent-color: var(--ink);
+}
