@@ -5,10 +5,11 @@ import type { NextRequest } from 'next/server'
 export async function middleware(req: NextRequest) {
   let response = NextResponse.next({ request: req })
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+  if (supabaseUrl && supabaseKey) {
+    const supabase = createServerClient(supabaseUrl, supabaseKey, {
       cookies: {
         getAll() {
           return req.cookies.getAll()
@@ -21,11 +22,10 @@ export async function middleware(req: NextRequest) {
           )
         },
       },
-    }
-  )
+    })
 
-  // Refresh session
-  await supabase.auth.getUser()
+    await supabase.auth.getUser()
+  }
 
   // Product Hunt detection — set 7-day trial cookie
   const ref = req.nextUrl.searchParams.get('ref')
