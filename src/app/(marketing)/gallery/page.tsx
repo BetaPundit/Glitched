@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic'
+
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import type { Metadata } from 'next'
@@ -8,7 +10,6 @@ export const metadata: Metadata = {
   description: 'Community pixel stretch creations made with Glitchd.',
 }
 
-export const revalidate = 60
 
 export default async function GalleryPage() {
   const supabase = await createClient()
