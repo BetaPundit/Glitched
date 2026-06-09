@@ -3,6 +3,8 @@ import { pixelStretch } from './pixelStretch'
 import { rgbSplit } from './rgbSplit'
 import { glitch } from './glitch'
 import { pixelSort } from './pixelSort'
+import { swirlStretch } from './swirlStretch'
+import { radialStretch } from './radialStretch'
 
 export const EFFECT_FNS: Record<EffectId, EffectFn> = {
   pixelStretch,
@@ -11,6 +13,8 @@ export const EFFECT_FNS: Record<EffectId, EffectFn> = {
   rgbSplit,
   glitch,
   pixelSort,
+  swirlStretch,
+  radialStretch,
 }
 
 export const EFFECT_DEFINITIONS: Record<EffectId, EffectDefinition> = {
@@ -26,7 +30,9 @@ export const EFFECT_DEFINITIONS: Record<EffectId, EffectDefinition> = {
       { id: 'stretchStart',    label: 'Stretch Start',     type: 'range',  min: 0,    max: 1,    step: 0.001, default: 0.0,          premium: false },
       { id: 'stretchEnd',      label: 'Stretch End',       type: 'range',  min: 0,    max: 1,    step: 0.001, default: 1.0,          premium: false },
       { id: 'organicVariance', label: 'Organic Variance',  type: 'range',  min: 0,    max: 50,   step: 1,     default: 5,            premium: true  },
-      { id: 'direction',       label: 'Direction',         type: 'select', default: 'horizontal', premium: false, options: ['horizontal', 'vertical'] },
+      { id: 'boundaryShape',   label: 'Boundary Shape',    type: 'select', default: 'straight',               premium: false,        options: ['straight', 'sine', 'hourglass'] },
+      { id: 'curveAmount',     label: 'Curve Amount',      type: 'range',  min: 0,    max: 300,  step: 1,     default: 80,           premium: true  },
+      { id: 'direction',       label: 'Direction',         type: 'select', default: 'horizontal',             premium: false,        options: ['horizontal', 'vertical'] },
     ],
   },
   verticalStretch: {
@@ -40,6 +46,39 @@ export const EFFECT_DEFINITIONS: Record<EffectId, EffectDefinition> = {
       { id: 'bandWidth',    label: 'Band Width',       type: 'range', min: 1, max: 50, step: 1,    default: 5,    premium: false },
       { id: 'stretchStart', label: 'Stretch Start',    type: 'range', min: 0, max: 1, step: 0.001, default: 0.0,  premium: false },
       { id: 'stretchEnd',   label: 'Stretch End',      type: 'range', min: 0, max: 1, step: 0.001, default: 1.0,  premium: false },
+    ],
+  },
+  swirlStretch: {
+    id: 'swirlStretch',
+    label: 'Swirl Stretch',
+    description: 'Spiral streaks radiate outward from a center point',
+    premium: false,
+    thumbnail: '/presets/swirl-stretch.jpg',
+    params: [
+      { id: 'bandStart',   label: 'Source Row',      type: 'range', min: 0,    max: 1,   step: 0.001, default: 0.4,  premium: false },
+      { id: 'bandWidth',   label: 'Band Width',       type: 'range', min: 1,    max: 30,  step: 1,     default: 10,   premium: false },
+      { id: 'twistAngle',  label: 'Twist Angle',      type: 'range', min: -360, max: 360, step: 1,     default: 120,  premium: false },
+      { id: 'maxRadius',   label: 'Reach',            type: 'range', min: 0.1,  max: 2.0, step: 0.01,  default: 1.0,  premium: false },
+      { id: 'centerX',     label: 'Center X',         type: 'range', min: 0,    max: 1,   step: 0.01,  default: 0.5,  premium: false },
+      { id: 'centerY',     label: 'Center Y',         type: 'range', min: 0,    max: 1,   step: 0.01,  default: 0.5,  premium: false },
+      { id: 'fadeOut',     label: 'Fade Out',         type: 'boolean',                    default: true,             premium: true  },
+    ],
+  },
+  radialStretch: {
+    id: 'radialStretch',
+    label: 'Radial Stretch',
+    description: 'Stretch pixels along circular arcs around a center point',
+    premium: false,
+    thumbnail: '/presets/radial-stretch.jpg',
+    params: [
+      { id: 'centerX',      label: 'Center X',        type: 'range', min: 0,   max: 1,   step: 0.01,  default: 0.5,  premium: false },
+      { id: 'centerY',      label: 'Center Y',        type: 'range', min: 0,   max: 1,   step: 0.01,  default: 0.5,  premium: false },
+      { id: 'bandRadius',   label: 'Source Radius',   type: 'range', min: 0,   max: 1,   step: 0.01,  default: 0.25, premium: false },
+      { id: 'bandWidth',    label: 'Band Width',       type: 'range', min: 1,   max: 60,  step: 1,     default: 15,   premium: false },
+      { id: 'stretchInner', label: 'Inner Radius',     type: 'range', min: 0,   max: 1,   step: 0.01,  default: 0.1,  premium: false },
+      { id: 'stretchOuter', label: 'Outer Radius',     type: 'range', min: 0,   max: 1.5, step: 0.01,  default: 0.7,  premium: false },
+      { id: 'angleStart',   label: 'Arc Start °',      type: 'range', min: 0,   max: 360, step: 1,     default: 0,    premium: true  },
+      { id: 'angleEnd',     label: 'Arc End °',        type: 'range', min: 0,   max: 360, step: 1,     default: 360,  premium: true  },
     ],
   },
   rgbSplit: {

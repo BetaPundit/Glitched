@@ -7,6 +7,8 @@ export const pixelStretch: EffectFn = (input, params, width, height) => {
   const stretchStart = (params.stretchStart as number) ?? 0.0
   const stretchEnd = (params.stretchEnd as number) ?? 1.0
   const organicVariance = (params.organicVariance as number) ?? 5
+  const boundaryShape = (params.boundaryShape as string) || 'straight'
+  const curveAmount = (params.curveAmount as number) ?? 80
 
   const output = new ImageData(
     new Uint8ClampedArray(input.data),
@@ -15,12 +17,11 @@ export const pixelStretch: EffectFn = (input, params, width, height) => {
   )
 
   if (direction === 'horizontal') {
-    // Stretch rows: pixels at bandStart row are repeated across the stretch zone
     const bandY = Math.floor(bandStart * height)
     const stretchStartY = Math.floor(stretchStart * height)
     const stretchEndY = Math.floor(stretchEnd * height)
+    const zoneHeight = stretchEndY - stretchStartY || 1
 
-    // Collect source rows
     const sourceRows: Uint8ClampedArray[] = []
     for (let dy = 0; dy < bandWidth; dy++) {
       const y = Math.min(bandY + dy, height - 1)
@@ -34,8 +35,23 @@ export const pixelStretch: EffectFn = (input, params, width, height) => {
       const variance = (seededRand() - 0.5) * organicVariance * 2
       const sourceRow = sourceRows[(y - stretchStartY) % sourceRows.length]
       const destRowStart = y * width * 4
+      const tFrac = (y - stretchStartY) / zoneHeight
+
+      // Compute horizontal extent based on boundary shape
+      let xMin = 0
+      let xMax = width
+      if (boundaryShape === 'sine') {
+        const offset = Math.round(Math.sin(tFrac * Math.PI) * curveAmount)
+        xMin = offset
+        xMax = width - offset
+      } else if (boundaryShape === 'hourglass') {
+        const half = Math.round(Math.abs(Math.sin(tFrac * Math.PI)) * (width / 2))
+        xMin = Math.floor(width / 2) - half
+        xMax = Math.floor(width / 2) + half
+      }
 
       for (let x = 0; x < width; x++) {
+        if (x < xMin || x >= xMax) continue
         const srcX = Math.max(0, Math.min(width - 1, x + Math.round(variance)))
         const srcPixel = srcX * 4
         const destPixel = destRowStart + x * 4

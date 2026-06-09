@@ -217,4 +217,106 @@ export const SYSTEM_PRESETS: Preset[] = [
       },
     ],
   },
+
+  // — New effects presets —
+  {
+    id: 'vortex',
+    name: 'Vortex',
+    description: 'Spiral streaks swirl outward with chromatic pop',
+    thumbnail: '/presets/vortex.jpg',
+    premium: false,
+    category: 'stretch',
+    createdBy: 'system',
+    usageCount: 0,
+    createdAt: '2025-01-01T00:00:00Z',
+    layers: [
+      {
+        id: nanoid(), effectId: 'swirlStretch',
+        params: { bandStart: 0.45, bandWidth: 14, twistAngle: 150, maxRadius: 1.0, centerX: 0.5, centerY: 0.5, fadeOut: true },
+        enabled: true, opacity: 1,
+      },
+      {
+        id: nanoid(), effectId: 'rgbSplit',
+        params: { redOffsetX: -14, redOffsetY: 0, blueOffsetX: 14, blueOffsetY: 0, opacity: 0.7 },
+        enabled: true, opacity: 1,
+      },
+    ],
+  },
+  {
+    id: 'solar-flare',
+    name: 'Solar Flare',
+    description: 'Full 360° spiral explosion from center',
+    thumbnail: '/presets/solar-flare.jpg',
+    premium: false,
+    category: 'stretch',
+    createdBy: 'system',
+    usageCount: 0,
+    createdAt: '2025-01-01T00:00:00Z',
+    layers: [
+      {
+        id: nanoid(), effectId: 'swirlStretch',
+        params: { bandStart: 0.5, bandWidth: 8, twistAngle: 360, maxRadius: 1.4, centerX: 0.5, centerY: 0.5, fadeOut: true },
+        enabled: true, opacity: 1,
+      },
+    ],
+  },
+  {
+    id: 'orbit',
+    name: 'Orbit',
+    description: 'Circular arc stretch wraps around a center point',
+    thumbnail: '/presets/orbit.jpg',
+    premium: false,
+    category: 'stretch',
+    createdBy: 'system',
+    usageCount: 0,
+    createdAt: '2025-01-01T00:00:00Z',
+    layers: [
+      {
+        id: nanoid(), effectId: 'radialStretch',
+        params: { centerX: 0.5, centerY: 0.5, bandRadius: 0.25, bandWidth: 20, stretchInner: 0.05, stretchOuter: 0.65, angleStart: 0, angleEnd: 360 },
+        enabled: true, opacity: 1,
+      },
+    ],
+  },
+  {
+    id: 'cheese-pull',
+    name: 'Cheese Pull',
+    description: 'Hourglass stretch pulls the image from the center',
+    thumbnail: '/presets/cheese-pull.jpg',
+    premium: false,
+    category: 'stretch',
+    createdBy: 'system',
+    usageCount: 0,
+    createdAt: '2025-01-01T00:00:00Z',
+    layers: [
+      {
+        id: nanoid(), effectId: 'pixelStretch',
+        params: { bandStart: 0.5, bandWidth: 8, stretchStart: 0.0, stretchEnd: 1.0, organicVariance: 0, boundaryShape: 'hourglass', curveAmount: 180, direction: 'horizontal' },
+        enabled: true, opacity: 1,
+      },
+    ],
+  },
+  {
+    id: 'drift',
+    name: 'Drift',
+    description: 'Sine-curved bands drift across the frame',
+    thumbnail: '/presets/drift.jpg',
+    premium: false,
+    category: 'stretch',
+    createdBy: 'system',
+    usageCount: 0,
+    createdAt: '2025-01-01T00:00:00Z',
+    layers: [
+      {
+        id: nanoid(), effectId: 'pixelStretch',
+        params: { bandStart: 0.4, bandWidth: 12, stretchStart: 0.1, stretchEnd: 0.9, organicVariance: 4, boundaryShape: 'sine', curveAmount: 120, direction: 'horizontal' },
+        enabled: true, opacity: 1,
+      },
+      {
+        id: nanoid(), effectId: 'rgbSplit',
+        params: { redOffsetX: -10, redOffsetY: 0, blueOffsetX: 10, blueOffsetY: 0, opacity: 0.6 },
+        enabled: true, opacity: 1,
+      },
+    ],
+  },
 ]

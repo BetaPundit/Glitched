@@ -4,6 +4,8 @@ export type EffectId =
   | 'rgbSplit'
   | 'pixelSort'
   | 'glitch'
+  | 'swirlStretch'
+  | 'radialStretch'
 
 export interface EffectParam {
   id: string

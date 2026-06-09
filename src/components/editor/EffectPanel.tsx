@@ -1,13 +1,14 @@
 'use client'
 
 import { useState } from 'react'
-import { Plus, Trash2, Eye, EyeOff, Lock } from 'lucide-react'
+import { Plus, Trash2, Eye, EyeOff, Lock, Sparkles } from 'lucide-react'
 import { useEditorStore } from '@/lib/stores/editorStore'
 import { useUserStore } from '@/lib/stores/userStore'
 import { EFFECT_DEFINITIONS } from '@/lib/canvas/effects'
+import { detectBestBandRow, detectBestBandCol } from '@/lib/canvas/utils/bandDetect'
 import type { EffectId, EffectLayer } from '@/lib/types/effects'
 
-const EFFECT_IDS: EffectId[] = ['pixelStretch', 'verticalStretch', 'rgbSplit', 'glitch', 'pixelSort']
+const EFFECT_IDS: EffectId[] = ['pixelStretch', 'verticalStretch', 'swirlStretch', 'radialStretch', 'rgbSplit', 'glitch', 'pixelSort']
 
 export function EffectPanel() {
   const { layers, activeLayerId, addLayer, removeLayer, toggleLayer, setActiveLayer, updateLayerParam } =
@@ -114,6 +115,16 @@ function LayerItem({
 function ParamSliders({ layer, isPro }: { layer: EffectLayer; isPro: boolean }) {
   const def = EFFECT_DEFINITIONS[layer.effectId]
   const updateParam = useEditorStore((s) => s.updateLayerParam)
+  const sourceImageData = useEditorStore((s) => s.sourceImageData)
+
+  const handleAutoDetect = (paramId: string) => {
+    if (!sourceImageData) return
+    const direction = layer.params.direction as string
+    const value = direction === 'vertical'
+      ? detectBestBandCol(sourceImageData)
+      : detectBestBandRow(sourceImageData)
+    updateParam(layer.id, paramId, Math.round(value * 1000) / 1000)
+  }
 
   return (
     <div className="flex-1 overflow-y-auto p-4">
@@ -132,11 +143,23 @@ function ParamSliders({ layer, isPro }: { layer: EffectLayer; isPro: boolean }) 
                   {param.label}
                   {locked && <Lock className="w-3 h-3 text-amber-500" />}
                 </label>
-                {param.type === 'range' && (
-                  <span className="text-xs text-stone-400 font-mono">
-                    {typeof value === 'number' ? value.toFixed(param.step && param.step < 0.1 ? 2 : 0) : String(value)}
-                  </span>
-                )}
+                <div className="flex items-center gap-1.5">
+                  {param.id === 'bandStart' && sourceImageData && (
+                    <button
+                      onClick={() => handleAutoDetect(param.id)}
+                      className="flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded
+                                 bg-stone-100 text-stone-500 hover:bg-stone-200 hover:text-stone-700 transition-colors"
+                      title="Auto-detect best band position"
+                    >
+                      <Sparkles className="w-2.5 h-2.5" /> Auto
+                    </button>
+                  )}
+                  {param.type === 'range' && (
+                    <span className="text-xs text-stone-400 font-mono">
+                      {typeof value === 'number' ? value.toFixed(param.step && param.step < 0.1 ? 2 : 0) : String(value)}
+                    </span>
+                  )}
+                </div>
               </div>
 
               {param.type === 'range' && (

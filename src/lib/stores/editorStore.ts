@@ -7,6 +7,7 @@ interface EditorState {
   sourceFile: File | null
   sourceUrl: string | null
   sourceDimensions: { w: number; h: number } | null
+  sourceImageData: ImageData | null
   layers: EffectLayer[]
   activeLayerId: string | null
   past: EffectLayer[][]
@@ -16,6 +17,7 @@ interface EditorState {
   setSourceFile: (file: File | null) => void
   setSourceUrl: (url: string | null) => void
   setSourceDimensions: (dims: { w: number; h: number } | null) => void
+  setSourceImageData: (data: ImageData | null) => void
   addLayer: (effectId: EffectId) => void
   removeLayer: (id: string) => void
   reorderLayers: (from: number, to: number) => void
@@ -35,6 +37,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   sourceFile: null,
   sourceUrl: null,
   sourceDimensions: null,
+  sourceImageData: null,
   layers: [],
   activeLayerId: null,
   past: [],
@@ -44,6 +47,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   setSourceFile: (file) => set({ sourceFile: file }),
   setSourceUrl: (url) => set({ sourceUrl: url }),
   setSourceDimensions: (dims) => set({ sourceDimensions: dims }),
+  setSourceImageData: (data) => set({ sourceImageData: data }),
   setProcessing: (v) => set({ isProcessing: v }),
 
   addLayer: (effectId) => {
@@ -131,6 +135,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       sourceFile: null,
       sourceUrl: null,
       sourceDimensions: null,
+      sourceImageData: null,
       layers: [],
       activeLayerId: null,
       past: [],
