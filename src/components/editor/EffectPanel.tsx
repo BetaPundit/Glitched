@@ -19,7 +19,7 @@ export function EffectPanel() {
   const activeLayer = layers.find((l) => l.id === activeLayerId)
 
   return (
-    <div className="flex flex-col h-full border-l border-stone-200 bg-white w-72 shrink-0">
+    <div className="flex flex-col h-full bg-white">
       {/* Layer Stack */}
       <div className="p-4 border-b border-stone-100">
         <div className="flex items-center justify-between mb-3">
@@ -171,10 +171,11 @@ function ParamSliders({ layer, isPro }: { layer: EffectLayer; isPro: boolean }) 
                   value={value as number}
                   disabled={locked}
                   onChange={(e) => updateParam(layer.id, param.id, parseFloat(e.target.value))}
-                  className="w-full h-1.5 rounded-full appearance-none bg-stone-200
+                  className="w-full h-2 rounded-full appearance-none bg-stone-200
                              [&::-webkit-slider-thumb]:appearance-none
-                             [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5
+                             [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5
                              [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-stone-900
+                             [&::-webkit-slider-thumb]:shadow-sm
                              disabled:cursor-not-allowed"
                 />
               )}
@@ -183,12 +184,12 @@ function ParamSliders({ layer, isPro }: { layer: EffectLayer; isPro: boolean }) 
                 <button
                   disabled={locked}
                   onClick={() => !locked && updateParam(layer.id, param.id, !value)}
-                  className={`w-10 h-5 rounded-full transition-colors relative
+                  className={`w-12 h-6 rounded-full transition-colors relative
                     ${value ? 'bg-stone-900' : 'bg-stone-200'}
                     disabled:cursor-not-allowed`}
                 >
-                  <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform
-                    ${value ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                  <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform
+                    ${value ? 'translate-x-6' : 'translate-x-0.5'}`} />
                 </button>
               )}
 

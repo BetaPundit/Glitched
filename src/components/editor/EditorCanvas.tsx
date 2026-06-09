@@ -41,7 +41,8 @@ export function EditorCanvas({ onEngineReady }: EditorCanvasProps) {
       {layers.length === 0 && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <p className="text-stone-500 text-sm font-medium bg-stone-900/80 px-4 py-2 rounded-full">
-            Add an effect from the panel →
+            <span className="hidden md:inline">Add an effect from the panel →</span>
+            <span className="md:hidden">Pick a preset or add an effect ↓</span>
           </p>
         </div>
       )}

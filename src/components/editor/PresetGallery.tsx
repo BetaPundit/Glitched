@@ -6,7 +6,7 @@ import { useUserStore } from '@/lib/stores/userStore'
 import { SYSTEM_PRESETS } from '@/lib/data/presets'
 import type { Preset } from '@/lib/types/presets'
 
-export function PresetGallery() {
+export function PresetGallery({ scrollable }: { scrollable?: boolean }) {
   const { setLayers, snapshot } = useEditorStore()
   const isPro = useUserStore((s) => s.isPro())
 
@@ -16,6 +16,41 @@ export function PresetGallery() {
     setLayers(preset.layers.map((l) => ({ ...l, id: crypto.randomUUID() })))
   }
 
+  if (scrollable) {
+    // Mobile: grid layout, larger tiles
+    return (
+      <div className="p-3 grid grid-cols-4 gap-2">
+        {SYSTEM_PRESETS.map((preset) => {
+          const locked = preset.premium && !isPro
+          return (
+            <button
+              key={preset.id}
+              onClick={() => applyPreset(preset)}
+              title={preset.description}
+              className={`relative rounded-xl overflow-hidden border-2 transition-all active:scale-95
+                ${locked
+                  ? 'border-transparent opacity-60 cursor-not-allowed'
+                  : 'border-transparent active:border-stone-900 cursor-pointer'
+                }`}
+            >
+              <div
+                className="w-full aspect-square flex items-end justify-start p-1.5"
+                style={{ background: presetGradient(preset.id) }}
+              >
+                {locked && <Lock className="w-3.5 h-3.5 text-white drop-shadow" />}
+                {preset.premium && !locked && <Zap className="w-3.5 h-3.5 text-yellow-300 drop-shadow" />}
+              </div>
+              <p className="text-[9px] font-semibold text-stone-600 text-center py-1 leading-tight px-0.5 truncate bg-white">
+                {preset.name}
+              </p>
+            </button>
+          )
+        })}
+      </div>
+    )
+  }
+
+  // Desktop: horizontal scroll strip
   return (
     <div className="p-4 border-b border-stone-100">
       <p className="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-3">Presets</p>
@@ -33,17 +68,12 @@ export function PresetGallery() {
                   : 'border-transparent hover:border-stone-900 hover:scale-105 cursor-pointer'
                 }`}
             >
-              {/* Placeholder colored swatch since we don't have actual thumbnails */}
               <div
                 className="w-16 h-16 flex items-end justify-start p-1"
                 style={{ background: presetGradient(preset.id) }}
               >
-                {locked && (
-                  <Lock className="w-3 h-3 text-white drop-shadow" />
-                )}
-                {preset.premium && !locked && (
-                  <Zap className="w-3 h-3 text-yellow-300 drop-shadow" />
-                )}
+                {locked && <Lock className="w-3 h-3 text-white drop-shadow" />}
+                {preset.premium && !locked && <Zap className="w-3 h-3 text-yellow-300 drop-shadow" />}
               </div>
               <p className="text-[9px] font-semibold text-stone-600 text-center py-1 leading-tight px-0.5 truncate">
                 {preset.name}

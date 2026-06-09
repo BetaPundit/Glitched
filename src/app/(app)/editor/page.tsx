@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useCallback, useRef } from 'react'
-import { Undo2, Redo2, Download, RotateCcw, SplitSquareHorizontal } from 'lucide-react'
+import { Undo2, Redo2, Download, RotateCcw, SplitSquareHorizontal, Sliders, LayoutGrid } from 'lucide-react'
 import { EditorCanvas } from '@/components/editor/EditorCanvas'
 import { EffectPanel } from '@/components/editor/EffectPanel'
 import { PresetGallery } from '@/components/editor/PresetGallery'
@@ -11,6 +11,8 @@ import { CompareSlider } from '@/components/editor/CompareSlider'
 import { useEditorStore } from '@/lib/stores/editorStore'
 import { useKeyboardShortcuts } from '@/lib/hooks/useKeyboardShortcuts'
 import type { CanvasEngine } from '@/lib/canvas/engine'
+
+type MobileTab = 'presets' | 'effects'
 
 export default function EditorPage() {
   const {
@@ -22,6 +24,7 @@ export default function EditorPage() {
   } = useEditorStore()
   const [showExport, setShowExport] = useState(false)
   const [showCompare, setShowCompare] = useState(false)
+  const [mobileTab, setMobileTab] = useState<MobileTab>('presets')
   const [getEngine, setGetEngine] = useState<() => CanvasEngine | null>(() => () => null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
@@ -35,22 +38,23 @@ export default function EditorPage() {
   }, [])
 
   return (
-    <div className="flex flex-col h-screen bg-stone-100">
+    <div className="flex flex-col h-[100dvh] bg-stone-100 overflow-hidden">
       {/* Toolbar */}
-      <header className="flex items-center gap-2 px-4 py-2.5 bg-white border-b border-stone-200 shrink-0">
-        <a href="/" className="font-black text-xl tracking-tight mr-2 text-stone-900">
+      <header className="flex items-center gap-1.5 px-3 py-2 bg-white border-b border-stone-200 shrink-0">
+        <a href="/" className="font-black text-xl tracking-tight mr-1 text-stone-900">
           glitchd
         </a>
 
-        <div className="h-5 w-px bg-stone-200 mx-1" />
+        <div className="h-5 w-px bg-stone-200 mx-0.5" />
 
         {hasImage && (
           <>
             <button
               onClick={() => { setSourceFile(null); setSourceUrl(null); reset(); setShowCompare(false) }}
-              className="flex items-center gap-1.5 text-xs font-medium text-stone-500 hover:text-stone-800 px-2 py-1.5 rounded-lg hover:bg-stone-100 transition-colors"
+              className="p-1.5 rounded-lg hover:bg-stone-100 text-stone-500 hover:text-stone-800 transition-colors"
+              title="New image"
             >
-              <RotateCcw className="w-3.5 h-3.5" /> New
+              <RotateCcw className="w-4 h-4" />
             </button>
             <button
               disabled={past.length === 0}
@@ -73,15 +77,14 @@ export default function EditorPage() {
             {layers.length > 0 && (
               <button
                 onClick={() => setShowCompare((v) => !v)}
-                className={`flex items-center gap-1.5 text-xs font-medium px-2 py-1.5 rounded-lg transition-colors
+                className={`p-1.5 rounded-lg transition-colors hidden sm:block
                   ${showCompare
                     ? 'bg-stone-900 text-white'
                     : 'text-stone-500 hover:text-stone-800 hover:bg-stone-100'
                   }`}
                 title="Before/After compare"
               >
-                <SplitSquareHorizontal className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Compare</span>
+                <SplitSquareHorizontal className="w-4 h-4" />
               </button>
             )}
           </>
@@ -92,47 +95,94 @@ export default function EditorPage() {
         {hasImage && (
           <button
             onClick={() => setShowExport(true)}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-900 text-white
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-900 text-white
                        text-sm font-semibold hover:bg-stone-700 transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
-            Export
+            <span>Export</span>
           </button>
         )}
       </header>
 
       {/* Body */}
-      <div className="flex flex-1 overflow-hidden">
-        {!hasImage ? (
-          <div className="flex-1 flex items-center justify-center">
-            <UploadZone
-              onFile={(file) => setSourceFile(file)}
-              onSampleUrl={(url) => setSourceUrl(url)}
-            />
-          </div>
-        ) : (
-          <>
-            {/* Canvas area */}
+      {!hasImage ? (
+        /* Upload screen */
+        <div className="flex-1 flex items-center justify-center p-4">
+          <UploadZone
+            onFile={(file) => setSourceFile(file)}
+            onSampleUrl={(url) => setSourceUrl(url)}
+          />
+        </div>
+      ) : (
+        <>
+          {/* ── DESKTOP layout (md+): side-by-side ── */}
+          <div className="hidden md:flex flex-1 overflow-hidden">
             <div className="flex-1 p-4 overflow-hidden relative">
               <EditorCanvas onEngineReady={handleEngineReady} />
               {showCompare && originalUrl && (
                 <div className="absolute inset-4 rounded-xl overflow-hidden">
-                  <CompareSlider
-                    originalUrl={originalUrl}
-                    previewCanvasRef={canvasRef}
-                  />
+                  <CompareSlider originalUrl={originalUrl} previewCanvasRef={canvasRef} />
                 </div>
               )}
             </div>
-
-            {/* Right panel */}
             <div className="flex flex-col w-72 shrink-0 border-l border-stone-200 bg-white overflow-hidden">
               <PresetGallery />
               <EffectPanel />
             </div>
-          </>
-        )}
-      </div>
+          </div>
+
+          {/* ── MOBILE layout (<md): canvas top, bottom sheet ── */}
+          <div className="flex md:hidden flex-col flex-1 overflow-hidden">
+            {/* Canvas — takes remaining space above bottom panel */}
+            <div className="flex-1 p-2 overflow-hidden relative min-h-0">
+              <EditorCanvas onEngineReady={handleEngineReady} />
+            </div>
+
+            {/* Bottom panel */}
+            <div className="flex flex-col bg-white border-t border-stone-200 shrink-0" style={{ height: '48vh' }}>
+              {/* Tab bar */}
+              <div className="flex border-b border-stone-100 shrink-0">
+                <button
+                  onClick={() => setMobileTab('presets')}
+                  className={`flex-1 flex items-center justify-center gap-1.5 py-3 text-xs font-semibold transition-colors
+                    ${mobileTab === 'presets'
+                      ? 'text-stone-900 border-b-2 border-stone-900'
+                      : 'text-stone-400'
+                    }`}
+                >
+                  <LayoutGrid className="w-3.5 h-3.5" />
+                  Presets
+                </button>
+                <button
+                  onClick={() => setMobileTab('effects')}
+                  className={`flex-1 flex items-center justify-center gap-1.5 py-3 text-xs font-semibold transition-colors
+                    ${mobileTab === 'effects'
+                      ? 'text-stone-900 border-b-2 border-stone-900'
+                      : 'text-stone-400'
+                    }`}
+                >
+                  <Sliders className="w-3.5 h-3.5" />
+                  Effects
+                  {layers.length > 0 && (
+                    <span className="w-4 h-4 rounded-full bg-stone-900 text-white text-[9px] flex items-center justify-center">
+                      {layers.length}
+                    </span>
+                  )}
+                </button>
+              </div>
+
+              {/* Tab content */}
+              <div className="flex-1 overflow-y-auto overscroll-contain">
+                {mobileTab === 'presets' ? (
+                  <PresetGallery scrollable />
+                ) : (
+                  <EffectPanel />
+                )}
+              </div>
+            </div>
+          </div>
+        </>
+      )}
 
       {showExport && (
         <ExportModal getEngine={getEngine} onClose={() => setShowExport(false)} />
