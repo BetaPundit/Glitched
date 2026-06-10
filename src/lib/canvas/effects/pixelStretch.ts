@@ -41,13 +41,15 @@ export const pixelStretch: EffectFn = (input, params, width, height) => {
       let xMin = 0
       let xMax = width
       if (boundaryShape === 'sine') {
+        // Pinched in the middle, full width at the ends
         const offset = Math.round(Math.sin(tFrac * Math.PI) * curveAmount)
-        xMin = offset
-        xMax = width - offset
+        xMin = Math.min(Math.floor(width / 2), offset)
+        xMax = width - xMin
       } else if (boundaryShape === 'hourglass') {
-        const half = Math.round(Math.abs(Math.sin(tFrac * Math.PI)) * (width / 2))
-        xMin = Math.floor(width / 2) - half
-        xMax = Math.floor(width / 2) + half
+        // Wide in the middle, pinched toward the ends — pinch depth = curveAmount
+        const inset = Math.round((1 - Math.abs(Math.sin(tFrac * Math.PI))) * curveAmount)
+        xMin = Math.min(Math.floor(width / 2), inset)
+        xMax = width - xMin
       }
 
       for (let x = 0; x < width; x++) {

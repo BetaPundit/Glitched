@@ -45,7 +45,9 @@ export function runPipeline(
     return new ImageData(new Uint8ClampedArray(source.data), width, height)
   }
 
-  const finalBuf = currentIsA ? bufB : bufA
+  // After each layer we flip currentIsA, so the most recent result now lives in
+  // the buffer that currentIsA points to as the *next* input: (currentIsA ? bufA : bufB).
+  const finalBuf = currentIsA ? bufA : bufB
   return new ImageData(new Uint8ClampedArray(finalBuf), width, height)
 }
 

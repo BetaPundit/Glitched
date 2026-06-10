@@ -36,7 +36,6 @@ export function EditorCanvas({ onEngineReady }: EditorCanvasProps) {
       <canvas
         ref={canvasRef}
         className="max-w-full max-h-full object-contain"
-        style={{ imageRendering: layers.length > 0 ? 'auto' : 'pixelated' }}
       />
       {layers.length === 0 && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
